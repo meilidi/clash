@@ -1,4 +1,17 @@
-v2.1 修正(2026-11-19):
+/**
+ * 扫描全能王 · 会员权益完整注入(Stash 版)
+ * 移植说明:本文件由 Muse 从 your98k 的 Stash 覆写 v2.1.0 中原样抽出,
+ * 供 Surge / Loon / QuantumultX 风格的 script-response-body 模块调用。
+ * $argument 缺省时走脚本内默认值:到期 2013017600(2033-10-15)、配额 9999999。
+ *
+ * 与旧 mock 版的区别:
+ *   旧版用 mock 整包替换成 54 字节 {"data":{"psnl_vip_property":{"expiry":"2013017600"}}},
+ *   只骗到「会员标识」,丢掉了配额字段(ocr_balance / pdfword_balance 等),
+ *   所以 App 显示会员但高级功能仍按免费额度走。
+ *
+ *   本版在服务器真实响应上做增量补写,不重建 JSON。
+ *
+ * v2.1 修正(2026-11-19):
  *   旧版把会员节点写死成 data.psnl_vip_property,节点不存在就整包放行。
  *   实测存在多种响应形态,同一份覆写在不同账号/版本上表现不一致:
  *     - data.psnl_vip_property        ← 我这边抓到的形态
@@ -9,10 +22,10 @@ v2.1 修正(2026-11-19):
  *   现在按结构找节点,找不到就补建,不再因为键名不同就放行。
  *
  * 参数(Stash 3.7+):
- *   {"enable":true,"expiry":2114380800,"quota":9999999,"verbose":false}
+ *   {"enable":true,"expiry":2013017600,"quota":9999999,"verbose":false}
  */
 (function () {
-  var DEFAULT_EXPIRY = 2114380800;   // 2037-01-01,int32 安全区(上限 2038-01-19),留 1 年余量;2026-12-02 应 Lai 要求由 2033 改长
+  var DEFAULT_EXPIRY = 2013017600;   // 2033-10-15,int32 安全区,留 4.3 年余量
   var DEFAULT_QUOTA = 9999999;
   var PURCHASE_DATE = 1609897624;    // 页面里 initial_tm 的真实值,保持一致更自然
 
